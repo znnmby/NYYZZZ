@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NYYZZZ - Keep Split Focus</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --active-bg: rgba(34, 197, 94, 0.16);
+      --active-fg: #4ade80;
+      --inactive-bg: rgba(248, 113, 113, 0.16);
+      --inactive-fg: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      width: 280px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .badge.active {
+      background: var(--active-bg);
+      color: var(--active-fg);
+    }
+
+    .badge.inactive {
+      background: var(--inactive-bg);
+      color: var(--inactive-fg);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .toggle-row + .toggle-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-label {
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #475569;
+      border-radius: 999px;
+      transition: background-color 0.15s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.15s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .domain-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .whitelist-items {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .whitelist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .remove-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+
+    .remove-btn:hover {
+      color: var(--inactive-fg);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-group">
+      <span class="title">NYYZZZ</span>
+      <span class="subtitle">Keep Split Focus</span>
+    </div>
+    <span id="statusBadge" class="badge active">AKTIF</span>
+  </div>
+
+  <div class="card">
+    <label class="toggle-row">
+      <span class="toggle-label">Aktifkan Keep Split Focus</span>
+      <span class="switch">
+        <input type="checkbox" id="enabledToggle">
+        <span class="slider"></span>
+      </span>
+    </label>
+    <label class="toggle-row">
+      <span class="toggle-label">Mode khusus domain (Whitelist)</span>
+      <span class="switch">
+        <input type="checkbox" id="whitelistModeToggle">
+        <span class="slider"></span>
+      </span>
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Domain Tab Saat Ini</div>
+    <div id="currentDomain" class="domain-name">-</div>
+    <button id="whitelistBtn" class="btn" type="button">Tambah ke Whitelist</button>
+
+    <div id="whitelistSection" class="hidden">
+      <div class="section-label" style="margin-top: 10px;">Daftar Whitelist</div>
+      <ul id="whitelistItems" class="whitelist-items"></ul>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
